@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For premium page transitions and interactive micro-animations"
+  "date-fns": "For formatting and parsing schedule dates"
+  "clsx": "For conditional class names merging"
+  "tailwind-merge": "For conflict-free tailwind class merging"
+
+images:
+  - path: "artifacts/kitchen-duty/public/images/login-bg.png"
+    description: "Soft warm glowing abstract background, cream and pale orange gradients, very subtle line-art of kitchen utensils, aesthetic and minimal"
+    aspect_ratio: "16:9"
+  - path: "artifacts/kitchen-duty/public/images/logo.png"
+    description: "Minimalist warm abstract logo for a kitchen duty scheduler, soft orange and cream colors, clean modern line art of a plate and a rice bowl"
+    aspect_ratio: "1:1"
+
+notes:
+  - "Assuming proxy handles /api prefix automatically."
+  - "Orval generated hooks are imported from @workspace/api-client-react"

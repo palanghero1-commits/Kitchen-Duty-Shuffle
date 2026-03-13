@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Kitchen Duty Scheduler API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: schedule
+    description: Weekly schedule management
+  - name: tasks
+    description: Task completion
+  - name: history
+    description: History
+  - name: notifications
+    description: Notification settings
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,240 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /schedule/current:
+    get:
+      operationId: getCurrentSchedule
+      tags: [schedule]
+      summary: Get current week's schedule
+      responses:
+        "200":
+          description: Current week schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklySchedule"
+
+  /schedule/today:
+    get:
+      operationId: getTodayAssignment
+      tags: [schedule]
+      summary: Get today's assignments
+      responses:
+        "200":
+          description: Today's assignments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayAssignment"
+
+  /schedule/generate:
+    post:
+      operationId: generateSchedule
+      tags: [schedule]
+      summary: Generate next week's schedule (admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateScheduleRequest"
+      responses:
+        "200":
+          description: Generated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklySchedule"
+
+  /schedule/{scheduleId}/assignment:
+    put:
+      operationId: updateAssignment
+      tags: [schedule]
+      summary: Update a specific assignment (admin only)
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssignmentRequest"
+      responses:
+        "200":
+          description: Updated assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /tasks/{assignmentId}/complete:
+    post:
+      operationId: completeTask
+      tags: [tasks]
+      summary: Mark a task as completed
+      parameters:
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task marked complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /tasks/{assignmentId}/uncomplete:
+    post:
+      operationId: uncompleteTask
+      tags: [tasks]
+      summary: Mark a task as not completed
+      parameters:
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task marked incomplete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [history]
+      summary: Get schedule history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: History list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryResponse"
+
+  /notifications/settings:
+    get:
+      operationId: getNotificationSettings
+      tags: [notifications]
+      summary: Get notification settings for current user
+      responses:
+        "200":
+          description: Notification settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+    put:
+      operationId: updateNotificationSettings
+      tags: [notifications]
+      summary: Update notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +278,219 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [admin, user]
+        avatarColor:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - displayName
+        - role
+        - createdAt
+
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        weekScheduleId:
+          type: integer
+        userId:
+          type: integer
+        dayOfWeek:
+          type: integer
+          description: "0=Monday, 1=Tuesday, 2=Wednesday, 3=Thursday, 4=Friday"
+        dutyType:
+          type: string
+          enum: [rice, dishes]
+        completed:
+          type: boolean
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        user:
+          $ref: "#/components/schemas/User"
+          nullable: true
+      required:
+        - id
+        - weekScheduleId
+        - userId
+        - dayOfWeek
+        - dutyType
+        - completed
+
+    DayAssignment:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        dayName:
+          type: string
+        riceAssignment:
+          $ref: "#/components/schemas/Assignment"
+          nullable: true
+        dishesAssignment:
+          $ref: "#/components/schemas/Assignment"
+          nullable: true
+        myAssignment:
+          $ref: "#/components/schemas/Assignment"
+          nullable: true
+      required:
+        - date
+        - dayName
+
+    WeekSchedule:
+      type: object
+      properties:
+        id:
+          type: integer
+        weekStartDate:
+          type: string
+          format: date
+        weekEndDate:
+          type: string
+          format: date
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - weekStartDate
+        - weekEndDate
+        - isActive
+        - createdAt
+
+    WeeklySchedule:
+      type: object
+      properties:
+        schedule:
+          $ref: "#/components/schemas/WeekSchedule"
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayAssignment"
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+      required:
+        - schedule
+        - days
+        - assignments
+
+    GenerateScheduleRequest:
+      type: object
+      properties:
+        weekStartDate:
+          type: string
+          format: date
+          description: ISO date of the Monday to start the week (optional, defaults to next Monday)
+
+    UpdateAssignmentRequest:
+      type: object
+      properties:
+        userId:
+          type: integer
+        dutyType:
+          type: string
+          enum: [rice, dishes]
+        dayOfWeek:
+          type: integer
+      required:
+        - userId
+        - dutyType
+        - dayOfWeek
+
+    HistoryResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklySchedule"
+      required:
+        - total
+        - items
+
+    NotificationSettings:
+      type: object
+      properties:
+        pushEnabled:
+          type: boolean
+        localAlarmEnabled:
+          type: boolean
+        reminderTime:
+          type: string
+          description: "Time in HH:MM format"
+        reminderDays:
+          type: array
+          items:
+            type: integer
+            description: "Day indices 0-4 (Mon-Fri)"
+      required:
+        - pushEnabled
+        - localAlarmEnabled
+        - reminderTime
+        - reminderDays

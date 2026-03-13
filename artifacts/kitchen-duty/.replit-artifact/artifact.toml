@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Kitchen Duty Scheduler"
+version = "1.0.0"
+id = "artifacts/kitchen-duty"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 23048
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/kitchen-duty run dev"
+
+[services.env]
+PORT = "23048"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/kitchen-duty", "run", "build"]
+publicDir = "artifacts/kitchen-duty/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
