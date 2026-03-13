@@ -30,6 +30,13 @@ router.post("/login", async (req, res) => {
 
     (req.session as any).userId = user.id;
 
+    // Extend session to 30 days if "keep me signed in" was requested
+    if (parsed.data.rememberMe) {
+      req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+    } else {
+      req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 day
+    }
+
     res.json({
       user: {
         id: user.id,

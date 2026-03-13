@@ -1,0 +1,41 @@
+{
+  "name": "Kitchen Duty Scheduler",
+  "short_name": "KitchenDuty",
+  "description": "Manage daily kitchen duties for your office team",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fef9f0",
+  "theme_color": "#f97316",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Today's Duty",
+      "short_name": "Today",
+      "description": "See today's kitchen assignments",
+      "url": "/today",
+      "icons": [{ "src": "/images/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Weekly Schedule",
+      "short_name": "Schedule",
+      "description": "View the full weekly schedule",
+      "url": "/schedule",
+      "icons": [{ "src": "/images/logo.png", "sizes": "192x192" }]
+    }
+  ]
+}
