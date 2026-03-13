@@ -86,6 +86,15 @@ export function Card({ children, className, delay = 0 }: { children: React.React
   );
 }
 
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
 export function Avatar({ name, color, className }: { name: string; color?: string | null; className?: string }) {
   // Generate a consistent warm color if none provided
   const fallbackColors = ['bg-orange-400', 'bg-amber-400', 'bg-rose-400', 'bg-yellow-500', 'bg-red-400'];
