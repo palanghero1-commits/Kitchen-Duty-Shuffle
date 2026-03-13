@@ -20,6 +20,10 @@ export const HealthCheckResponse = zod.object({
 export const LoginBody = zod.object({
   username: zod.string(),
   password: zod.string(),
+  rememberMe: zod
+    .boolean()
+    .optional()
+    .describe("If true, session lasts 30 days. Otherwise 1 day."),
 });
 
 export const LoginResponse = zod.object({

@@ -305,6 +305,9 @@ components:
           type: string
         password:
           type: string
+        rememberMe:
+          type: boolean
+          description: "If true, session lasts 30 days. Otherwise 1 day."
       required:
         - username
         - password

@@ -22,6 +22,8 @@ export interface SuccessResponse {
 export interface LoginRequest {
   username: string;
   password: string;
+  /** If true, session lasts 30 days. Otherwise 1 day. */
+  rememberMe?: boolean;
 }
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
